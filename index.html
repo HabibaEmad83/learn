@@ -283,6 +283,12 @@
   var VIDEO_TEXT = "شفت الفيديو ده — ورشة Creative Variation لمحمد شرقاوي:\n" + VIDEO_URL;
   var GUIDE_TEXT = "دليل ورشة Creative Variation — محمد شرقاوي (١٤ صفحة PDF):\n" + DRIVE_URL;
 
+  // فيديو الثلاثاء ٢٩ ديسمبر (اليوم ٦) في بوكس «اتعلمت إيه النهاردة؟»
+  var CARD2_DAY = 5;
+  var CARD2_FLAG = "learn75.card2";
+  var GENAI_URL = "https://youtu.be/v-L-vOpm--8";
+  var GENAI_TEXT = "شفت الفيديو ده — دليلك الشامل لفهم الذكاء الاصطناعي التوليدي من الصفر! — الحلقة الأولى — Orange Square:\n" + GENAI_URL;
+
   // نصوص جاهزة بتتحط في الكارت، بس لو الخانة فاضية — أي كلام تكتبه هي بيفضل هو اللي بيظهر
   // VIBE_NOTES = ملاحظات كارت الجمعة القديمة (كورس Vibe coding)، محفوظة هنا عشان نعرف نفرّق بين كلامنا وكلامها
   var VIBE_NOTES = [
@@ -500,10 +506,28 @@
     }
   }
 
+  // فيديو الثلاثاء: بيتحط في بوكس «اتعلمت إيه النهاردة؟» مرة واحدة، ومن غير ما نلمس أي كلام مكتوب
+  function fixCard2() {
+    try {
+      var target = entry(CARD2_DAY);
+      if (target.text.indexOf(GENAI_URL) !== -1) {
+        localStorage.setItem(CARD2_FLAG, "1");
+        return false;
+      }
+      if (localStorage.getItem(CARD2_FLAG) === "1") return false;
+      target.text = appendBlock(target.text, GENAI_TEXT);
+      localStorage.setItem(CARD2_FLAG, "1");
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
   // ---------- build ----------
   load();
   var seededNow = applySeed();
   if (fixCard()) seededNow = true;
+  if (fixCard2()) seededNow = true;
   if (seededNow) save();
 
   var todayIndex = dayDiff(START, new Date());
