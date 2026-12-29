@@ -273,12 +273,15 @@
   var TOTAL = 75;
   var KEY = "learn75.v1";
 
-  // لينك دليل ورشة Creative Variation — بيتحط في بوكس «اتعلمت إيه النهاردة؟» لكارت الاثنين ٢٨ ديسمبر (اليوم ٥)
-  var GUIDE_DAY = 4;
-  var GUIDE_OLD_DAY = 5;
-  var GUIDE_FLAG = "learn75.guide2";
-  var GUIDE_URL = "https://drive.google.com/file/d/1IDxXgFieEvaFv_Sf_0mHirLQmQ0U0IO2/view";
-  var GUIDE_TEXT = "دليل ورشة Creative Variation — محمد شرقاوي (١٤ صفحة PDF):\n" + GUIDE_URL;
+  // كارت الاثنين ٢٨ ديسمبر (اليوم ٥): لينك الفيديو في «اتعلمت إيه النهاردة؟»،
+  // ولينك دليل الورشة على درايف في «أهم حاجات مش عايزة أنساها»
+  var CARD_DAY = 4;
+  var OTHER_DAY = 5;
+  var CARD_FLAG = "learn75.card1";
+  var VIDEO_URL = "https://youtu.be/ZABYRl7BOc0";
+  var DRIVE_URL = "https://drive.google.com/file/d/1IDxXgFieEvaFv_Sf_0mHirLQmQ0U0IO2/view";
+  var VIDEO_TEXT = "شفت الفيديو ده — ورشة Creative Variation لمحمد شرقاوي:\n" + VIDEO_URL;
+  var GUIDE_TEXT = "دليل ورشة Creative Variation — محمد شرقاوي (١٤ صفحة PDF):\n" + DRIVE_URL;
 
   // نصوص جاهزة بتتحط في الكارت، بس لو الخانة فاضية — أي كلام تكتبه هي بيفضل هو اللي بيظهر
   // VIBE_NOTES = ملاحظات كارت الجمعة القديمة (كورس Vibe coding)، محفوظة هنا عشان نعرف نفرّق بين كلامنا وكلامها
@@ -451,27 +454,46 @@
     return state[i];
   }
 
-  // بندمج لينك الدليل في بوكس «اتعلمت إيه النهاردة؟» مرة واحدة بس، من غير ما نلمس أي كلام مكتوب
-  function addGuideNote() {
+  function appendBlock(s, block) {
+    return (s.trim() ? s.replace(/\s+$/, "") + "\n\n" : "") + block;
+  }
+  function dropLines(s, needles) {
+    return s.split("\n").filter(function (line) {
+      return !needles.some(function (n) { return line.indexOf(n) !== -1; });
+    }).join("\n").replace(/\s+$/, "");
+  }
+
+  // بندمج اللينكين في كارت الاثنين ٢٨ ديسمبر مرة واحدة بس، من غير ما نلمس أي كلام مكتوب
+  function fixCard() {
     try {
-      var target = entry(GUIDE_DAY);
-      var done = localStorage.getItem(GUIDE_FLAG) === "1" && target.text.indexOf(GUIDE_URL) !== -1;
+      var target = entry(CARD_DAY);
+      var done = localStorage.getItem(CARD_FLAG) === "1" &&
+        target.text.indexOf(VIDEO_URL) !== -1 &&
+        target.notes.indexOf(DRIVE_URL) !== -1;
       if (done) return false;
 
       var changed = false;
-      // نشيل أي نسخة اتحطت قبل كده في بوكسات الملاحظات
-      [target, state[GUIDE_OLD_DAY]].forEach(function (e) {
-        if (!e || typeof e.notes !== "string" || e.notes.indexOf(GUIDE_URL) === -1) return;
-        e.notes = e.notes.split("\n").filter(function (line) {
-          return line.indexOf(GUIDE_URL) === -1 && line.indexOf("دليل ورشة Creative Variation") === -1;
-        }).join("\n").replace(/\s+$/, "");
-        changed = true;
-      });
-      if (target.text.indexOf(GUIDE_URL) === -1) {
-        target.text = (target.text.trim() ? target.text.replace(/\s+$/, "") + "\n\n" : "") + GUIDE_TEXT;
+
+      // لينك الدرايف مكانه بوكس الملاحظات، فنشيله لو اتحط قبل كده في بوكس «اتعلمت إيه النهاردة؟»
+      if (target.text.indexOf(DRIVE_URL) !== -1) {
+        target.text = dropLines(target.text, [DRIVE_URL, "دليل ورشة Creative Variation"]);
         changed = true;
       }
-      localStorage.setItem(GUIDE_FLAG, "1");
+      var other = state[OTHER_DAY];
+      if (other && typeof other.notes === "string" && other.notes.indexOf(DRIVE_URL) !== -1) {
+        other.notes = dropLines(other.notes, [DRIVE_URL, "دليل ورشة Creative Variation"]);
+        changed = true;
+      }
+
+      if (target.text.indexOf(VIDEO_URL) === -1) {
+        target.text = appendBlock(target.text, VIDEO_TEXT);
+        changed = true;
+      }
+      if (target.notes.indexOf(DRIVE_URL) === -1) {
+        target.notes = appendBlock(target.notes, GUIDE_TEXT);
+        changed = true;
+      }
+      localStorage.setItem(CARD_FLAG, "1");
       return changed;
     } catch (err) {
       return false;
@@ -481,7 +503,7 @@
   // ---------- build ----------
   load();
   var seededNow = applySeed();
-  if (addGuideNote()) seededNow = true;
+  if (fixCard()) seededNow = true;
   if (seededNow) save();
 
   var todayIndex = dayDiff(START, new Date());
