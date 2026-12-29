@@ -1,5 +1,5 @@
 // سيرفس وركر بسيط: HTML شبكة أولًا (عشان التحديثات توصل)، والأصول من الكاش
-var CACHE = "learn75-v1";
+var CACHE = "learn75-v2";
 var CORE = [
   "/learn/",
   "/learn/index.html",
@@ -36,7 +36,8 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
 
   var accept = req.headers.get("accept") || "";
-  var isHTML = req.mode === "navigate" || accept.indexOf("text/html") !== -1;
+  var isManifest = req.destination === "manifest" || url.pathname.indexOf("manifest.webmanifest") !== -1;
+  var isHTML = req.mode === "navigate" || accept.indexOf("text/html") !== -1 || isManifest;
 
   if (isHTML) {
     // شبكة أولًا، والكاش احتياطي لو مفيش نت
