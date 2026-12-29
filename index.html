@@ -273,10 +273,10 @@
   var TOTAL = 75;
   var KEY = "learn75.v1";
 
-  // لينك دليل ورشة Creative Variation — بيتحط في بوكس ملاحظات الاثنين ٢٨ ديسمبر (اليوم ٥)
+  // لينك دليل ورشة Creative Variation — بيتحط في بوكس «اتعلمت إيه النهاردة؟» لكارت الاثنين ٢٨ ديسمبر (اليوم ٥)
   var GUIDE_DAY = 4;
   var GUIDE_OLD_DAY = 5;
-  var GUIDE_FLAG = "learn75.guide1";
+  var GUIDE_FLAG = "learn75.guide2";
   var GUIDE_URL = "https://drive.google.com/file/d/1IDxXgFieEvaFv_Sf_0mHirLQmQ0U0IO2/view";
   var GUIDE_TEXT = "دليل ورشة Creative Variation — محمد شرقاوي (١٤ صفحة PDF):\n" + GUIDE_URL;
 
@@ -451,23 +451,24 @@
     return state[i];
   }
 
-  // بندمج لينك الدليل في بوكس الملاحظات مرة واحدة بس، من غير ما نلمس أي كلام مكتوب
+  // بندمج لينك الدليل في بوكس «اتعلمت إيه النهاردة؟» مرة واحدة بس، من غير ما نلمس أي كلام مكتوب
   function addGuideNote() {
     try {
       var target = entry(GUIDE_DAY);
-      var done = localStorage.getItem(GUIDE_FLAG) === "1" && target.notes.indexOf(GUIDE_URL) !== -1;
+      var done = localStorage.getItem(GUIDE_FLAG) === "1" && target.text.indexOf(GUIDE_URL) !== -1;
       if (done) return false;
 
       var changed = false;
-      var wrong = state[GUIDE_OLD_DAY];
-      if (wrong && typeof wrong.notes === "string" && wrong.notes.indexOf(GUIDE_URL) !== -1) {
-        wrong.notes = wrong.notes.split("\n").filter(function (line) {
+      // نشيل أي نسخة اتحطت قبل كده في بوكسات الملاحظات
+      [target, state[GUIDE_OLD_DAY]].forEach(function (e) {
+        if (!e || typeof e.notes !== "string" || e.notes.indexOf(GUIDE_URL) === -1) return;
+        e.notes = e.notes.split("\n").filter(function (line) {
           return line.indexOf(GUIDE_URL) === -1 && line.indexOf("دليل ورشة Creative Variation") === -1;
         }).join("\n").replace(/\s+$/, "");
         changed = true;
-      }
-      if (target.notes.indexOf(GUIDE_URL) === -1) {
-        target.notes = (target.notes.trim() ? target.notes.replace(/\s+$/, "") + "\n\n" : "") + GUIDE_TEXT;
+      });
+      if (target.text.indexOf(GUIDE_URL) === -1) {
+        target.text = (target.text.trim() ? target.text.replace(/\s+$/, "") + "\n\n" : "") + GUIDE_TEXT;
         changed = true;
       }
       localStorage.setItem(GUIDE_FLAG, "1");
