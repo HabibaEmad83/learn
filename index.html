@@ -521,7 +521,6 @@
         localStorage.setItem(CARD2_FLAG, "1");
         return false;
       }
-      if (localStorage.getItem(CARD2_FLAG) === "1") return false;
       target.text = appendBlock(target.text, GENAI_TEXT);
       localStorage.setItem(CARD2_FLAG, "1");
       return true;
