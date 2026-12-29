@@ -273,6 +273,12 @@
   var TOTAL = 75;
   var KEY = "learn75.v1";
 
+  // لينك دليل ورشة Creative Variation — بيتحط مرة واحدة في بوكس ملاحظات يوم ٢٩ ديسمبر (اليوم ٦)
+  var GUIDE_DAY = 5;
+  var GUIDE_FLAG = "learn75.guide1";
+  var GUIDE_URL = "https://drive.google.com/file/d/1IDxXgFieEvaFv_Sf_0mHirLQmQ0U0IO2/view";
+  var GUIDE_TEXT = "دليل ورشة Creative Variation — محمد شرقاوي (١٤ صفحة PDF):\n" + GUIDE_URL;
+
   // نصوص جاهزة بتتحط في الكارت، بس لو الخانة فاضية — أي كلام تكتبه هي بيفضل هو اللي بيظهر
   // VIBE_NOTES = ملاحظات كارت الجمعة القديمة (كورس Vibe coding)، محفوظة هنا عشان نعرف نفرّق بين كلامنا وكلامها
   var VIBE_NOTES = [
@@ -444,9 +450,26 @@
     return state[i];
   }
 
+  // بندمج لينك الدليل في بوكس الملاحظات مرة واحدة بس، من غير ما نلمس أي كلام مكتوب
+  function addGuideNote() {
+    try {
+      if (localStorage.getItem(GUIDE_FLAG) === "1") return false;
+      var e = entry(GUIDE_DAY);
+      if (e.notes.indexOf(GUIDE_URL) === -1) {
+        e.notes = (e.notes.trim() ? e.notes.replace(/\s+$/, "") + "\n\n" : "") + GUIDE_TEXT;
+      }
+      localStorage.setItem(GUIDE_FLAG, "1");
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
   // ---------- build ----------
   load();
-  if (applySeed()) save();
+  var seededNow = applySeed();
+  if (addGuideNote()) seededNow = true;
+  if (seededNow) save();
 
   var todayIndex = dayDiff(START, new Date());
   var CARET_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
