@@ -296,6 +296,14 @@
   var GENAI_URL = "https://youtu.be/v-L-vOpm--8";
   var GENAI_TEXT = "شفت الفيديو ده — دليلك الشامل لفهم الذكاء الاصطناعي التوليدي من الصفر! — الحلقة الأولى — Orange Square:\n" + GENAI_URL;
 
+  // فيديوهين الأربعاء ٣٠ ديسمبر (اليوم ٧) في بوكس «اتعلمت إيه النهاردة؟» — حلقتين Orange Square
+  var CARD3_DAY = 6;
+  var CARD3_FLAG = "learn75.card3";
+  var MCP_URL = "https://youtu.be/Cju8GAJuXcI";
+  var UGC_URL = "https://youtu.be/R99r-twI_rg";
+  var MCP_TEXT = "شفت الفيديو ده — كل ما تريد معرفته عن الـ MCP في فيديو واحد! — الحلقة الثانية — Orange Square:\n" + MCP_URL;
+  var UGC_TEXT = "شفت الفيديو ده — محتوى بيجيب فلوس من غير كاميرا ولا مايك ولا وشّك! — الحلقة الثالثة — Orange Square:\n" + UGC_URL;
+
   // نصوص جاهزة بتتحط في الكارت، بس لو الخانة فاضية — أي كلام تكتبه هي بيفضل هو اللي بيظهر
   // VIBE_NOTES = ملاحظات كارت الجمعة القديمة (كورس Vibe coding)، محفوظة هنا عشان نعرف نفرّق بين كلامنا وكلامها
   var VIBE_NOTES = [
@@ -529,11 +537,31 @@
     }
   }
 
+  // فيديوهين الأربعاء: بيتحطوا في بوكس «اتعلمت إيه النهاردة؟» مرة واحدة، كل واحد لوحده لو التاني موجود
+  function fixCard3() {
+    try {
+      var target = entry(CARD3_DAY);
+      var hasMcp = target.text.indexOf(MCP_URL) !== -1;
+      var hasUgc = target.text.indexOf(UGC_URL) !== -1;
+      if (hasMcp && hasUgc) {
+        localStorage.setItem(CARD3_FLAG, "1");
+        return false;
+      }
+      if (!hasMcp) target.text = appendBlock(target.text, MCP_TEXT);
+      if (!hasUgc) target.text = appendBlock(target.text, UGC_TEXT);
+      localStorage.setItem(CARD3_FLAG, "1");
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
   // ---------- build ----------
   load();
   var seededNow = applySeed();
   if (fixCard()) seededNow = true;
   if (fixCard2()) seededNow = true;
+  if (fixCard3()) seededNow = true;
   if (seededNow) save();
 
   var todayIndex = dayDiff(START, new Date());
