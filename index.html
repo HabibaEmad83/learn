@@ -304,6 +304,17 @@
   var MCP_TEXT = "شفت الفيديو ده — كل ما تريد معرفته عن الـ MCP في فيديو واحد! — الحلقة الثانية — Orange Square:\n" + MCP_URL;
   var UGC_TEXT = "شفت الفيديو ده — محتوى بيجيب فلوس من غير كاميرا ولا مايك ولا وشّك! — الحلقة الثالثة — Orange Square:\n" + UGC_URL;
 
+  // كارت الخميس ٣١ ديسمبر (اليوم ٨): فيديوهين في «اتعلمت إيه النهاردة؟»،
+  // ولينك دليل إعلان المشروب على درايف في «أهم حاجات مش عايزة أنساها»
+  var CARD4_DAY = 7;
+  var CARD4_FLAG = "learn75.card4";
+  var HIGGS_URL = "https://youtu.be/OiULPvTJ-0E";
+  var BLENDER_URL = "https://youtu.be/-9nescdBD7I";
+  var DRINK_DRIVE_URL = "https://drive.google.com/file/d/1Wtj940pEBFN2DdPvi_gPYn9biUrf0R5W/view";
+  var HIGGS_TEXT = "شفت الفيديو ده — How To Save AI Credits With Higgsfield + Blender — Higgsfield AI:\n" + HIGGS_URL;
+  var BLENDER_TEXT = "شفت الفيديو ده — كلود يقدر يعمل مشهد 3D كامل زي شغل بلندر — Beshoy magdy:\n" + BLENDER_URL;
+  var DRINK_GUIDE_TEXT = "دليل إعلان مشروب — Blender × Generative Video (عبدالرحمن صالح):\n" + DRINK_DRIVE_URL;
+
   // نصوص جاهزة بتتحط في الكارت، بس لو الخانة فاضية — أي كلام تكتبه هي بيفضل هو اللي بيظهر
   // VIBE_NOTES = ملاحظات كارت الجمعة القديمة (كورس Vibe coding)، محفوظة هنا عشان نعرف نفرّق بين كلامنا وكلامها
   var VIBE_NOTES = [
@@ -556,12 +567,34 @@
     }
   }
 
+  // فيديوهين الخميس + لينك دليل المشروب: كل واحد بيتحط مرة واحدة بس، ومن غير ما نلمس أي كلام مكتوب
+  function fixCard4() {
+    try {
+      var target = entry(CARD4_DAY);
+      var hasHiggs = target.text.indexOf(HIGGS_URL) !== -1;
+      var hasBlender = target.text.indexOf(BLENDER_URL) !== -1;
+      var hasGuide = target.notes.indexOf(DRINK_DRIVE_URL) !== -1;
+      if (hasHiggs && hasBlender && hasGuide) {
+        localStorage.setItem(CARD4_FLAG, "1");
+        return false;
+      }
+      if (!hasHiggs) target.text = appendBlock(target.text, HIGGS_TEXT);
+      if (!hasBlender) target.text = appendBlock(target.text, BLENDER_TEXT);
+      if (!hasGuide) target.notes = appendBlock(target.notes, DRINK_GUIDE_TEXT);
+      localStorage.setItem(CARD4_FLAG, "1");
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
   // ---------- build ----------
   load();
   var seededNow = applySeed();
   if (fixCard()) seededNow = true;
   if (fixCard2()) seededNow = true;
   if (fixCard3()) seededNow = true;
+  if (fixCard4()) seededNow = true;
   if (seededNow) save();
 
   var todayIndex = dayDiff(START, new Date());
